@@ -18,6 +18,9 @@ struct ZcashWalletTokenView: View {
                         view(birthdayHeight: viewModel.birthdayHeight)
                         HorizontalDivider()
 
+                        acceptPaymentView
+                        HorizontalDivider()
+
                         // spend actions stay hidden while the SDK is not willing to state a spendable value (mask, recovery)
                         if viewModel.fundsSpendable, viewModel.zCashBalanceData.transparent > ZcashAdapter.minimalThreshold {
                             view(transparent: viewModel.zCashBalanceData.transparent)
@@ -125,6 +128,26 @@ struct ZcashWalletTokenView: View {
                                 alignment: .horizontal)),
                         ],
                     )
+                }
+            }
+        )
+    }
+
+    @ViewBuilder private var acceptPaymentView: some View {
+        Cell(
+            middle: {
+                MiddleTextIcon(text: "merchant.entry".localized)
+            },
+            right: {
+                RightTextIcon(text: "merchant.entry.subtitle".localized, icon: "arrow_b_right")
+            },
+            action: {
+                guard let adapter = Core.shared.adapterManager.adapter(for: viewModel.wallet) as? ZcashAdapter else {
+                    return
+                }
+
+                Coordinator.shared.present { _ in
+                    MerchantInvoicesView(wallet: viewModel.wallet, adapter: adapter)
                 }
             }
         )
