@@ -2828,7 +2828,7 @@
 "merchant.entry.subtitle" = "Invoices";
 "merchant.title" = "Accept Payment";
 "merchant.list.today" = "Received today";
-"merchant.list.today.count" = "%d paid invoices";
+"merchant.list.today.count" = "Paid invoices: %d";
 "merchant.list.empty" = "Create an invoice, show the QR to your customer, and the wallet marks it paid when the shielded payment arrives.";
 "merchant.list.open" = "Waiting";
 "merchant.list.done" = "History";

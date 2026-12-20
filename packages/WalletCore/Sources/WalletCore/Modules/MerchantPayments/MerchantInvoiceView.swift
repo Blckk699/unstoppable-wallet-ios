@@ -88,9 +88,12 @@ struct MerchantInvoiceView: View {
             Text(status.title).textSubhead1(color: status.color)
             switch status {
             case .pending:
-                Text("· " + MerchantPaymentsFormat.remaining(until: invoice.expiresAt, now: service.now))
-                    .textSubhead1()
-                    .monospacedDigit()
+                // the service ticks every 5 s for status changes; the countdown itself ticks every second
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text("· " + MerchantPaymentsFormat.remaining(until: invoice.expiresAt, now: context.date))
+                        .textSubhead1()
+                        .monospacedDigit()
+                }
             case let .underpaid(payment):
                 Text("· " + MerchantPaymentsFormat.coin(payment.amount, token: service.token)).textSubhead1()
             default:

@@ -4,7 +4,9 @@ import SwiftUI
 
 enum MerchantPaymentsFormat {
     static func coin(_ value: Decimal, token: Token) -> String {
-        "\(MerchantInvoiceUri.format(amount: value)) \(token.coin.code)"
+        // locale-aware like the rest of the wallet; the URI keeps its own fixed "." format
+        ValueFormatter.instance.formatFull(value: value, decimalCount: token.decimals, symbol: token.coin.code)
+            ?? "\(MerchantInvoiceUri.format(amount: value)) \(token.coin.code)"
     }
 
     static func fiat(_ value: Decimal, token: Token) -> String? {
