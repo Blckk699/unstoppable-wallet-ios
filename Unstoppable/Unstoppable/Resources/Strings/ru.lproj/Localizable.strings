@@ -2834,7 +2834,7 @@
 "merchant.list.done" = "История";
 "merchant.list.new" = "Новый счёт";
 "merchant.new.title" = "Новый счёт";
-"merchant.new.note" = "Комментарий для покупателя (необязательно)";
+"merchant.new.note" = "Комментарий (необязательно)";
 "merchant.new.expiry" = "Действует";
 "merchant.new.expiry.minutes" = "%d мин";
 "merchant.new.create" = "Создать счёт";

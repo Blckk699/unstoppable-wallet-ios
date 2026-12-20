@@ -2834,7 +2834,7 @@
 "merchant.list.done" = "History";
 "merchant.list.new" = "New Invoice";
 "merchant.new.title" = "New Invoice";
-"merchant.new.note" = "Note for the customer (optional)";
+"merchant.new.note" = "Note (optional)";
 "merchant.new.expiry" = "Expires in";
 "merchant.new.expiry.minutes" = "%d min";
 "merchant.new.create" = "Create Invoice";
