@@ -5,15 +5,20 @@ struct MerchantInvoicesView: View {
     @StateObject private var service: MerchantPaymentsService
     @Environment(\.presentationMode) private var presentationMode
 
-    @State private var newInvoicePresented = false
-    @State private var openedInvoiceId: String?
+    // one path for both screens: the keypad is replaced by the invoice it created, so Back returns to the list
+    @State private var path = NavigationPath()
+
+    private enum Route: Hashable {
+        case newInvoice
+        case invoice(id: String)
+    }
 
     init(wallet: Wallet, adapter: ZcashAdapter) {
         _service = StateObject(wrappedValue: MerchantPaymentsService.instance(wallet: wallet, adapter: adapter))
     }
 
     var body: some View {
-        ThemeNavigationStack {
+        ThemeNavigationStack(path: $path) {
             ThemeView {
                 BottomGradientWrapper {
                     ScrollView {
@@ -37,7 +42,7 @@ struct MerchantInvoicesView: View {
                         service.refresh()
                     }
                 } bottomContent: {
-                    Button(action: { newInvoicePresented = true }) {
+                    Button(action: { path.append(Route.newInvoice) }) {
                         Text("merchant.list.new".localized)
                     }
                     .buttonStyle(PrimaryButtonStyle(style: .yellow))
@@ -52,14 +57,16 @@ struct MerchantInvoicesView: View {
                     }
                 }
             }
-            .navigationDestination(isPresented: $newInvoicePresented) {
-                MerchantNewInvoiceView(service: service) { invoice in
-                    newInvoicePresented = false
-                    openedInvoiceId = invoice.id
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .newInvoice:
+                    MerchantNewInvoiceView(service: service) { invoice in
+                        path.removeLast()
+                        path.append(Route.invoice(id: invoice.id))
+                    }
+                case let .invoice(id):
+                    MerchantInvoiceView(service: service, invoiceId: id)
                 }
-            }
-            .navigationDestination(item: $openedInvoiceId) { id in
-                MerchantInvoiceView(service: service, invoiceId: id)
             }
         }
     }
@@ -95,21 +102,18 @@ struct MerchantInvoicesView: View {
     @ViewBuilder private func row(invoice: MerchantInvoice) -> some View {
         let status = invoice.status(now: service.now)
 
-        Button(action: { openedInvoiceId = invoice.id }) {
-            ListRow {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(MerchantPaymentsFormat.coin(invoice.amount, token: service.token)).textBody()
-                    Text(invoice.note.map { "INV-\(invoice.id) · \($0)" } ?? "INV-\(invoice.id)")
-                        .textSubhead2()
-                        .lineLimit(1)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(status.title).textSubhead1(color: status.color)
-                    Text(DateHelper.instance.formatTimeOnly(from: invoice.createdAt)).textSubhead2()
-                }
+        ClickableRow(action: { path.append(Route.invoice(id: invoice.id)) }) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(MerchantPaymentsFormat.coin(invoice.amount, token: service.token)).textBody()
+                Text(invoice.note.map { "INV-\(invoice.id) · \($0)" } ?? "INV-\(invoice.id)")
+                    .textSubhead2()
+                    .lineLimit(1)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(status.title).textSubhead1(color: status.color)
+                Text(DateHelper.instance.formatTimeOnly(from: invoice.createdAt)).textSubhead2()
             }
         }
-        .buttonStyle(.plain)
     }
 }
