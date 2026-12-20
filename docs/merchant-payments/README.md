@@ -20,7 +20,7 @@ Built for **Zcash Build Weekend**, *Unstoppable Open-Source Challenge*, idea #3 
 - **Matching.** The service listens to the Zcash adapter's transaction stream: the SDK scans incoming shielded notes and decrypts their memos. An incoming transfer belongs to invoice `X` when its memo is `INV-X`, alone or followed by a space. Every transfer tagged with that id counts toward the invoice, so a customer can top up an underpayment.
   - total ≥ amount and mined → **Paid**
   - total < amount → **Underpaid** (shows what was received)
-  - not mined yet → **Seen** (the light-client SDK usually reports incoming notes only once they're mined, so in practice an invoice goes straight to Paid)
+  - not mined yet → **Seen** (on testnet the SDK reported the incoming note from the mempool right after broadcast, so the invoice showed Payment seen first and turned Paid once the block was scanned)
   - nothing received before the expiry → **Expired**. A late payment still marks the invoice Paid, because money is never ignored.
 - **Storage.** Invoices are stored in a small JSON file per wallet and network in Application Support, with file protection `complete`. It holds amounts, memos, the receive address and payment references. No keys are stored.
 
@@ -54,18 +54,35 @@ Mainnet works the same way. Switch testnet off and use real ZEC.
 
 ## Status: what was verified
 
-- **Verified:** the invoice, ZIP-321 and matching logic. All 17 tests pass (`swift test` on the same sources). The URI was also checked against an independent ZIP-321 parser (ZPass's `parseZip321`), which decodes the address, amount and memo back exactly.
-- **Verified:** the SwiftUI screens and the service type-check against the iOS 17 simulator SDK, using stand-ins for the app's theme components and adapter API.
-- **Not yet verified:** a full app build and a live testnet payment. Resolving this project's ~50 packages and binary artifacts (Zcash, Monero and Reown xcframeworks) took more than the free disk on the dev machine during the hackathon, so the full Xcode build didn't run. Build the **Development** scheme with about 15 GB free to try it end to end.
+Verified live on 20 Dec 2026, in the full app built from this branch (Development scheme, iPhone 18 Pro simulator, iOS 27.2) on Zcash **testnet** (`testnet.zec.rocks:443`):
 
-## Screenshots (preview harness)
+- **Full app build** of the Development scheme, and the `AppTests` target: on a fresh simulator every test passes, including the 27 merchant test cases in `MerchantInvoiceTests.swift` (17 test functions, some parameterized). The merchant tests also pass in later runs. With TestNet Enabled left on in the simulator, 18 of the app's existing EVM URI parser tests (`Erc681PaymentParserTests`, `AddressUriParserBaselineTests`) fail with `invalidBlockchainType`. They don't touch this feature, and they passed in the run before testnet was switched on.
+- **Fresh test wallet**: TestNet Enabled in the debug settings, new wallet, Zcash enabled. No seed was imported.
+- **Invoice**: 0.002 TAZ with the note "Flat white". The invoice got a real Orchard-only testnet address (`utest1…`) from the wallet, and the copied URI was a valid ZIP-321 request.
+- **Live payment**: the URI was paid once from a separate testnet wallet (zcashd `z_sendmany` from the ZIP-321 fields), txid `5029b01d95f55d714e8ddad6880a697aa51af4724c7b8fab9b323351c13f5bfa`.
+  - as soon as the transaction was broadcast (well under a minute), the invoice showed **Payment seen** with the right amount and txid;
+  - after the next block it showed **Paid** (block 4766318), moved to History, and "Received today" became 0.002;
+  - the wallet's own transaction screen shows the same transfer with the memo `INV-X6RKHK Flat white`.
+- **Expiry**: an unpaid 15-minute invoice counted down and turned **Expired** at its deadline.
+- **EN and RU** UI.
 
-These come from a preview harness: the real `MerchantInvoicesView`, `MerchantNewInvoiceView` and `MerchantInvoiceView` code, rendered in the iPhone simulator with sample invoices. The app's theme components are replaced by look-alike stand-ins, so fonts and spacing differ slightly from the shipped app. The QR codes encode a placeholder address.
+Bugs found by the live run and fixed on this branch: invoice rows didn't open (a tap on the row's spacer did nothing), Back after creating an invoice could leave the list unable to open invoices, amounts ignored the locale (`0.002` instead of `0,002` in Russian), "1 paid invoices", and a countdown that stepped by 5 seconds.
+
+Only in unit tests, not live: **Underpaid** and top-ups, several transfers to one invoice, a failed transfer, and a late payment after expiry. Mainnet was not tried.
+
+The app shows testnet coins as "ZEC" with a fiat value, because it uses the mainnet coin's metadata. That is existing app behaviour, not part of this feature.
+
+## Screenshots
+
+Real app, testnet, iPhone 18 Pro simulator.
 
 | | EN | RU |
 | --- | --- | --- |
-| Invoices + today's total | ![](en-list.png) | ![](ru-list.png) |
+| Zcash wallet with the Accept Payment row | ![](en-wallet.png) | ![](ru-wallet.png) |
 | POS keypad | ![](en-new.png) | ![](ru-new.png) |
 | Waiting for payment | ![](en-pending.png) | ![](ru-pending.png) |
+| Payment seen (mempool) | ![](en-seen.png) | |
 | Paid | ![](en-paid.png) | ![](ru-paid.png) |
-| Underpaid | ![](en-under.png) | ![](ru-under.png) |
+| Invoices + today's total | ![](en-list.png) | ![](ru-list.png) |
+| Expired | ![](en-expired.png) | |
+| Wallet transaction with the invoice memo | ![](en-tx.png) | |
