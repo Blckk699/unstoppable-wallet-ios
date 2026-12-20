@@ -2822,3 +2822,36 @@
 
 "swap.amount_min" = "(мин.)";
 "swap.amount_max" = "(макс.)";
+
+// Merchant payments
+"merchant.entry" = "Принять оплату";
+"merchant.entry.subtitle" = "Счета";
+"merchant.title" = "Принять оплату";
+"merchant.list.today" = "Получено сегодня";
+"merchant.list.today.count" = "Оплачено счетов: %d";
+"merchant.list.empty" = "Создайте счёт, покажите QR покупателю — кошелёк отметит его оплаченным, как только придёт защищённый платёж.";
+"merchant.list.open" = "Ждут оплаты";
+"merchant.list.done" = "История";
+"merchant.list.new" = "Новый счёт";
+"merchant.new.title" = "Новый счёт";
+"merchant.new.note" = "Комментарий (необязательно)";
+"merchant.new.expiry" = "Действует";
+"merchant.new.expiry.minutes" = "%d мин";
+"merchant.new.create" = "Создать счёт";
+"merchant.new.delete" = "Удалить";
+"merchant.new.error" = "Не удалось получить защищённый адрес. Дождитесь синхронизации кошелька и попробуйте снова.";
+"merchant.status.pending" = "Ждём оплату";
+"merchant.status.seen" = "Платёж замечен";
+"merchant.status.paid" = "Оплачено";
+"merchant.status.underpaid" = "Недоплата";
+"merchant.status.expired" = "Истёк";
+"merchant.invoice.missing" = "Счёт не найден";
+"merchant.invoice.memo" = "Мемо";
+"merchant.invoice.note" = "Комментарий";
+"merchant.invoice.created" = "Создан";
+"merchant.invoice.received" = "Получено";
+"merchant.invoice.block" = "Блок";
+"merchant.invoice.paid_at" = "Оплачен";
+"merchant.invoice.tx" = "Транзакция";
+"merchant.invoice.copy" = "Копировать";
+"merchant.invoice.share" = "Поделиться";

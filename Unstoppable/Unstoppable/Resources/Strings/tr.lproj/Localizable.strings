@@ -2822,3 +2822,36 @@
 
 "swap.amount_min" = "(min)";
 "swap.amount_max" = "(maks)";
+
+// Merchant payments
+"merchant.entry" = "Accept Payment";
+"merchant.entry.subtitle" = "Invoices";
+"merchant.title" = "Accept Payment";
+"merchant.list.today" = "Received today";
+"merchant.list.today.count" = "Paid invoices: %d";
+"merchant.list.empty" = "Create an invoice, show the QR to your customer, and the wallet marks it paid when the shielded payment arrives.";
+"merchant.list.open" = "Waiting";
+"merchant.list.done" = "History";
+"merchant.list.new" = "New Invoice";
+"merchant.new.title" = "New Invoice";
+"merchant.new.note" = "Note (optional)";
+"merchant.new.expiry" = "Expires in";
+"merchant.new.expiry.minutes" = "%d min";
+"merchant.new.create" = "Create Invoice";
+"merchant.new.delete" = "Delete";
+"merchant.new.error" = "Couldn't get a shielded receive address. Wait for the wallet to sync and try again.";
+"merchant.status.pending" = "Waiting for payment";
+"merchant.status.seen" = "Payment seen";
+"merchant.status.paid" = "Paid";
+"merchant.status.underpaid" = "Underpaid";
+"merchant.status.expired" = "Expired";
+"merchant.invoice.missing" = "Invoice not found";
+"merchant.invoice.memo" = "Memo";
+"merchant.invoice.note" = "Note";
+"merchant.invoice.created" = "Created";
+"merchant.invoice.received" = "Received";
+"merchant.invoice.block" = "Block";
+"merchant.invoice.paid_at" = "Paid at";
+"merchant.invoice.tx" = "Transaction";
+"merchant.invoice.copy" = "Copy";
+"merchant.invoice.share" = "Share";
